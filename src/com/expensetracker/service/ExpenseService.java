@@ -2,6 +2,7 @@ package com.expensetracker.service;
 
 import com.expensetracker.model.Expense;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -34,6 +35,7 @@ public class ExpenseService {
 
         expense.setCategory(category);
         expense.setId(nextId);
+        expense.setDate(LocalDate.now());
 
         nextId++;
 
@@ -116,5 +118,18 @@ public class ExpenseService {
         if (expense.getId() >= nextId) {
             nextId = expense.getId() + 1;
         }
+    }
+    public ArrayList<Expense> filterByDate(LocalDate date) {
+
+        ArrayList<Expense> filteredExpenses = new ArrayList<>();
+
+        for (Expense expense : expenses) {
+
+            if (expense.getDate().equals(date)) {
+                filteredExpenses.add(expense);
+            }
+        }
+
+        return filteredExpenses;
     }
 }

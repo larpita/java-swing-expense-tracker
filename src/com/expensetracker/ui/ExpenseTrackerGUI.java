@@ -7,6 +7,9 @@ import com.expensetracker.service.ExpenseService;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,6 +19,7 @@ public class ExpenseTrackerGUI extends JFrame {
     private DefaultTableModel tableModel;
     private JTable expenseTable;
     private ExpenseFileManager fileManager;
+    private ArrayList<Expense> dateFilteredExpenses = new ArrayList<>();
 
     private void updateTable(ArrayList<Expense> expenses) {
         tableModel.setRowCount(0);
@@ -24,7 +28,8 @@ public class ExpenseTrackerGUI extends JFrame {
                     expense.getId(),
                     expense.getAmount(),
                     expense.getCategory(),
-                    expense.getDescription()
+                    expense.getDescription(),
+                    expense.getDate()
             });
         }
     }
@@ -67,6 +72,9 @@ public class ExpenseTrackerGUI extends JFrame {
         JButton searchButton = new JButton("Search");
         JButton showAllButton = new JButton("Show All");
         JButton summaryButton = new JButton("View Summary");
+        JTextField dateFilterField = new JTextField();
+        JButton filterDateButton = new JButton("Filter by Date");
+        JButton exportButton = new JButton("Export Filtered CSV");
 
 // Amount
         gbc.gridx = 0;
@@ -120,6 +128,20 @@ public class ExpenseTrackerGUI extends JFrame {
         gbc.gridx = 1;
         panel.add(summaryButton, gbc);
 
+        gbc.gridx = 0;
+        gbc.gridy = 7;
+        panel.add(new JLabel("Filter Date (YYYY-MM-DD):"), gbc);
+
+        gbc.gridx = 1;
+        panel.add(dateFilterField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 8;
+        panel.add(filterDateButton, gbc);
+
+        gbc.gridx = 1;
+        panel.add(exportButton, gbc);
+
 
         addButton.addActionListener(e -> {
             try {
@@ -159,7 +181,8 @@ public class ExpenseTrackerGUI extends JFrame {
                 "ID",
                 "Amount",
                 "Category",
-                "Description"
+                "Description",
+                "Date"
         };
         deleteButton.addActionListener(e -> {
             int selectedRow = expenseTable.getSelectedRow();
@@ -215,6 +238,73 @@ public class ExpenseTrackerGUI extends JFrame {
                     this,
                     summary
             );
+        });
+
+        filterDateButton.addActionListener(e -> {
+
+            try {
+
+                LocalDate date =
+                        LocalDate.parse(dateFilterField.getText().trim());
+
+                dateFilteredExpenses =
+                        expenseService.filterByDate(date);
+
+                updateTable(dateFilteredExpenses);
+
+                if (dateFilteredExpenses.isEmpty()) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "No expenses found for this date."
+                    );
+                }
+
+            } catch (Exception exception) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Enter date in YYYY-MM-DD format."
+                );
+            }
+        });
+
+        exportButton.addActionListener(e -> {
+
+            if (dateFilteredExpenses.isEmpty()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Filter expenses by date before exporting."
+                );
+
+                return;
+            }
+
+            String fileName =
+                    dateFilterField.getText().trim()
+                            + "-expenses.csv";
+
+            File file = new File(fileName);
+
+            try {
+
+                fileManager.exportExpenses(
+                        dateFilteredExpenses,
+                        file
+                );
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Expenses exported successfully!\nFile: " + fileName
+                );
+
+            } catch (IOException exception) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Error exporting expenses."
+                );
+            }
         });
 
         tableModel = new DefaultTableModel(columnNames, 0){

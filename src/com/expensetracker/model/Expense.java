@@ -1,11 +1,14 @@
 package com.expensetracker.model;
 
+import java.time.LocalDate;
+
 public class Expense {
 
     private int id;
     private double amount;
     private String category;
     private String description;
+    private LocalDate date;
 
     public Expense(double amount, String category, String description) {
         this.amount = amount;
@@ -35,6 +38,13 @@ public class Expense {
 
     public String getDescription() {
         return description;
+    }
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
     }
 
     @Override
